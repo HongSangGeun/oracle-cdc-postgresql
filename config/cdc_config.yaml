@@ -1,0 +1,49 @@
+# Oracle CDC to PostgreSQL Configuration
+
+oracle:
+  host: ${ORACLE_HOST:localhost}
+  port: ${ORACLE_PORT:1521}
+  service_name: ${ORACLE_SERVICE:ORCLPDB1}
+  user: ${ORACLE_USER:cdc_user}
+  password: ${ORACLE_PASSWORD:}
+  pool_min: 2
+  pool_max: 5
+
+postgresql:
+  host: ${PG_HOST:localhost}
+  port: ${PG_PORT:5432}
+  database: ${PG_DATABASE:target_db}
+  user: ${PG_USER:cdc_user}
+  password: ${PG_PASSWORD:}
+  pool_min: 2
+  pool_max: 5
+
+tables:
+  - owner: HR
+    table: EMPLOYEES
+    target_schema: public
+    target_table: employees
+    primary_key: [EMPLOYEE_ID]
+  - owner: HR
+    table: DEPARTMENTS
+    target_schema: public
+    target_table: departments
+    primary_key: [DEPARTMENT_ID]
+
+cdc:
+  batch_size: 500
+  poll_interval_sec: 2
+  max_scn_range: 100000
+  logminer_options:
+    dict_from_online_catalog: true
+    committed_data_only: true
+    no_rowid_in_stmt: true
+
+checkpoint:
+  type: postgresql  # "file" or "postgresql"
+  file_path: ./checkpoint.json
+  pg_table: _cdc_checkpoint
+
+logging:
+  level: INFO
+  format: "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
